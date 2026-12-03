@@ -123,7 +123,7 @@ ausência justificada (missão oficial, licença médica) aparece igual a qualqu
 
 | Item do roteiro | Situação |
 |---|---|
-| Publicação na AWS com URL pública | Não feita: depende de uma conta AWS. O caminho está em [deploy-aws.md](deploy-aws.md). Localmente, SQS e S3 rodam no LocalStack com o mesmo código. |
+| Publicação na AWS com URL pública | Não feita: depende de uma conta AWS. A infraestrutura está pronta em `infra/` (Terraform validado, nunca aplicado) e o passo a passo em [deploy-aws.md](deploy-aws.md). Localmente, SQS e S3 rodam no LocalStack com o mesmo código. |
 | Lambda para o job diário | O job é do Spring Scheduler. Para acionar de fora há `POST /interno/sincronizar`, protegido por token. |
 | "O que muda na vida das pessoas" em cada votação | Fora, pelo motivo do item 7. |
 | Alertas por e-mail ou WhatsApp, resumo semanal | Previstos para a V2 no roteiro. O "seguir" atual é local ao navegador, sem cadastro. |

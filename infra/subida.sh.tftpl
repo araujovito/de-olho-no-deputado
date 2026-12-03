@@ -1,0 +1,37 @@
+#!/bin/bash
+# Roda uma vez, na primeira subida da instancia: instala Docker, baixa o codigo, escreve o
+# .env com os segredos lidos do Parameter Store e sobe a pilha.
+set -euxo pipefail
+
+dnf install -y docker git
+systemctl enable --now docker
+mkdir -p /usr/local/lib/docker/cli-plugins
+curl -fsSL "https://github.com/docker/compose/releases/latest/download/docker-compose-linux-x86_64" \
+  -o /usr/local/lib/docker/cli-plugins/docker-compose
+chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+
+# A instancia tem pouca memoria e o build do Maven e do Next acontece nela.
+fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+
+git clone --depth 1 "${repositorio}" /opt/deolho
+cd /opt/deolho
+
+segredo() {
+  aws ssm get-parameter --region "${regiao}" --with-decryption --name "/deolho/$1" \
+    --query Parameter.Value --output text
+}
+
+umask 077
+cat > .env <<ENV
+AWS_REGION=${regiao}
+DEOLHO_FILA=${fila}
+DEOLHO_FILA_DESCARTE=${fila_descarte}
+DEOLHO_BUCKET=${bucket}
+DEOLHO_SITE_URL=${site_url}
+DEOLHO_TOKEN_INTERNO=$(segredo token-interno)
+DEOLHO_SAL_CPF=$(segredo sal-cpf)
+DEOLHO_SENHA_DO_BANCO=$(segredo senha-do-banco)
+ENV
+
+docker compose -f compose.aws.yaml up -d --build

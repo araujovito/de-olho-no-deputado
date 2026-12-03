@@ -1,0 +1,73 @@
+# Producao em uma instancia EC2. Difere do compose.yaml local em tres pontos:
+# nao ha LocalStack (SQS e S3 sao os reais, acessados pelo papel da instancia), a API nao
+# e exposta para fora, e os segredos vem do arquivo .env gerado na subida da instancia.
+name: de-olho-no-deputado
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: deolho
+      POSTGRES_USER: deolho
+      POSTGRES_PASSWORD: ${DEOLHO_SENHA_DO_BANCO:?defina no .env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U deolho -d deolho"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/deolho
+      SPRING_DATASOURCE_USERNAME: deolho
+      SPRING_DATASOURCE_PASSWORD: ${DEOLHO_SENHA_DO_BANCO:?defina no .env}
+      SPRING_DATA_REDIS_HOST: redis
+      DEOLHO_AWS_REGION: ${AWS_REGION:?defina no .env}
+      DEOLHO_INGESTAO_FILA: ${DEOLHO_FILA:?defina no .env}
+      DEOLHO_INGESTAO_FILA_DESCARTE: ${DEOLHO_FILA_DESCARTE:?defina no .env}
+      DEOLHO_INGESTAO_BUCKET: ${DEOLHO_BUCKET:?defina no .env}
+      DEOLHO_INGESTAO_CRIAR_RECURSOS: "false"
+      DEOLHO_INGESTAO_CARGA_INICIAL: "true"
+      DEOLHO_INGESTAO_TOKEN_INTERNO: ${DEOLHO_TOKEN_INTERNO:?defina no .env}
+      DEOLHO_INGESTAO_SAL_CPF: ${DEOLHO_SAL_CPF:?defina no .env}
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=40"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8080'"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        API_URL: http://backend:8080
+    restart: unless-stopped
+    depends_on:
+      backend: {condition: service_healthy}
+    environment:
+      API_URL: http://backend:8080
+      SITE_URL: ${DEOLHO_SITE_URL:?defina no .env}
+    ports:
+      - "80:3000"
+
+volumes:
+  dbdata:

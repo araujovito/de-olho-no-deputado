@@ -10,7 +10,8 @@ Projeto independente. Não é site de acusação e não é partidário: gasto al
 irregularidade, e não existe ranking de "bom" ou "ruim", só fatos com fonte.
 
 > **Situação:** roda completo na máquina local com dados reais da Câmara. Ainda não está
-> publicado na internet (falta a conta AWS; veja [docs/deploy-aws.md](docs/deploy-aws.md)).
+> publicado na internet: a infraestrutura AWS está escrita em `infra/`, mas não foi
+> aplicada em nenhuma conta (veja [docs/deploy-aws.md](docs/deploy-aws.md)).
 
 ## O que tem
 
@@ -148,5 +149,7 @@ backend/      API e ingestão (Java, Spring Boot)
 frontend/     Site (Next.js)
 docs/         Conciliação dos totais, decisões e guia de publicação
 ferramentas/  Scripts de teste e de conferência contra o arquivo oficial
-compose.yaml  Ambiente local completo
+infra/        Infraestrutura AWS em Terraform (ainda não aplicada)
+compose.yaml      Ambiente local completo
+compose.aws.yaml  Produção em uma instância EC2
 ```
