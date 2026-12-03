@@ -1,0 +1,84 @@
+# Ambiente local completo. Nada aqui e segredo de verdade: as senhas valem so nesta rede
+# interna do Docker, e so a frente e a API ficam acessiveis, e apenas em 127.0.0.1.
+name: de-olho-no-deputado
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: deolho
+      POSTGRES_USER: deolho
+      POSTGRES_PASSWORD: deolho-local
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U deolho -d deolho"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    # Cache puro: sem persistencia, e com limite de memoria que descarta o menos usado.
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # SQS e S3 de mentira, para rodar sem conta na AWS. Em producao este servico nao existe.
+  aws:
+    image: localstack/localstack:3.8.1
+    environment:
+      SERVICES: sqs,s3
+      PERSISTENCE: "1"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:4566/_localstack/health | grep -q '\"sqs\"'"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    volumes:
+      - awsdata:/var/lib/localstack
+
+  backend:
+    build: ./backend
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      aws: {condition: service_healthy}
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/deolho
+      SPRING_DATASOURCE_USERNAME: deolho
+      SPRING_DATASOURCE_PASSWORD: deolho-local
+      SPRING_DATA_REDIS_HOST: redis
+      DEOLHO_AWS_ENDPOINT: http://aws:4566
+      DEOLHO_INGESTAO_CRIAR_RECURSOS: "true"
+      # Banco vazio na primeira subida: busca a legislatura inteira (uns 20 minutos).
+      DEOLHO_INGESTAO_CARGA_INICIAL: "true"
+      DEOLHO_INGESTAO_TOKEN_INTERNO: ${DEOLHO_TOKEN_INTERNO:-token-local}
+      DEOLHO_INGESTAO_SAL_CPF: ${DEOLHO_SAL_CPF:-sal-local}
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8080'"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+    ports:
+      - "127.0.0.1:${DEOLHO_PORTA_API:-8796}:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        API_URL: http://backend:8080
+    depends_on:
+      backend: {condition: service_healthy}
+    environment:
+      API_URL: http://backend:8080
+      SITE_URL: ${DEOLHO_SITE_URL:-http://localhost:3100}
+    ports:
+      - "127.0.0.1:${DEOLHO_PORTA_SITE:-3100}:3000"
+
+volumes:
+  dbdata:
+  awsdata:
