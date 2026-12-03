@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: de-olho-no-deputado
+  datasource:
+    url: jdbc:postgresql://localhost:5432/deolho
+    username: deolho
+    password: deolho
+    hikari:
+      maximum-pool-size: 8
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2s
+  cache:
+    type: redis
+  jackson:
+    default-property-inclusion: non_null
+  mvc:
+    problemdetails:
+      enabled: true
+
+server:
+  forward-headers-strategy: framework
+
+spring.task.scheduling.pool.size: 2
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  health:
+    redis:
+      enabled: false
+
+deolho:
+  uf: RJ
+  legislatura: 57
+  # A 57a legislatura tomou posse em 1/2/2023: janeiro de 2023 pertence a anterior.
+  inicio-legislatura: 2023-02-01
+  camara:
+    api-url: https://dadosabertos.camara.leg.br/api/v2/
+    arquivos-url: https://dadosabertos.camara.leg.br/arquivos/
+    # Intervalo minimo entre chamadas: a API e publica e sem chave; nao ha motivo para pressiona-la.
+    intervalo-minimo: 250ms
+    tentativas: 4
+  ingestao:
+    habilitada: true
+    # Todo dia, 4h30 de Brasilia.
+    cron: "0 30 4 * * *"
+    # As notas chegam a Camara com atraso e as glosas mudam valores depois.
+    # Por isso o job diario relê os ultimos 4 meses, nao so o mes atual e o anterior.
+    meses-relidos: 4
+    fila: deolho-ingestao
+    fila-descarte: deolho-ingestao-descarte
+    bucket: deolho-arquivos-crus
+    criar-recursos: false
+    # Com o banco vazio, carrega a legislatura inteira ao subir.
+    carga-inicial: false
+    token-interno: ""
+    # Segredo misturado ao CPF de fornecedor pessoa fisica antes do hash. Em producao vem do ambiente.
+    sal-cpf: "troque-em-producao"
+  aws:
+    region: sa-east-1
+    endpoint: ""
+  cache:
+    validade: 26h
