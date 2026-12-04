@@ -8,7 +8,12 @@ systemctl enable --now docker
 mkdir -p /usr/local/lib/docker/cli-plugins
 curl -fsSL "https://github.com/docker/compose/releases/latest/download/docker-compose-linux-x86_64" \
   -o /usr/local/lib/docker/cli-plugins/docker-compose
-chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+# O Docker do Amazon Linux nao traz o buildx, e o Compose recusa o build sem ele.
+# O arquivo do buildx leva a versao no nome, entao ela e lida do redirecionamento.
+versao_buildx="$(curl -fsSLI -o /dev/null -w '%%{url_effective}' https://github.com/docker/buildx/releases/latest | sed 's#.*/##')"
+curl -fsSL "https://github.com/docker/buildx/releases/download/$versao_buildx/buildx-$versao_buildx.linux-amd64" \
+  -o /usr/local/lib/docker/cli-plugins/docker-buildx
+chmod +x /usr/local/lib/docker/cli-plugins/docker-compose /usr/local/lib/docker/cli-plugins/docker-buildx
 
 # A instancia tem pouca memoria e o build do Maven e do Next acontece nela.
 fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
