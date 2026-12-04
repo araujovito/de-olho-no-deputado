@@ -75,7 +75,7 @@ A instância se configura sozinha na primeira subida ([`infra/subida.sh.tftpl`](
 instala o Docker, baixa este repositório, escreve o `.env` e roda
 `docker compose -f compose.aws.yaml up -d --build`. O build acontece na própria
 instância e leva alguns minutos; depois vem a carga inicial, de cerca de 40 minutos.
-O andamento aparece em `/api/sincronizacoes` e na página "Como funciona".
+O andamento aparece em `/api/sincronizacoes`.
 
 Para desfazer tudo: `terraform destroy`.
 

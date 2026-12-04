@@ -7,7 +7,6 @@ const NAVEGACAO = [
   { href: "/votacoes", rotulo: "Votações" },
   { href: "/comparar", rotulo: "Comparar" },
   { href: "/seguindo", rotulo: "Seguindo" },
-  { href: "/como-funciona", rotulo: "Como funciona" },
 ];
 
 export function Cabecalho() {
@@ -47,11 +46,6 @@ export function Rodape() {
           Projeto independente, sem ligação com a Câmara dos Deputados nem com partidos. Os valores são registros
           oficiais da cota parlamentar. <strong>Gasto alto não é irregularidade</strong>: é um convite para conferir o
           documento original.
-        </p>
-        <p>
-          <Link href="/como-funciona" className="underline">
-            Como funciona, fontes e limites
-          </Link>
         </p>
       </div>
     </footer>

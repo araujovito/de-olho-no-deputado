@@ -46,11 +46,7 @@ export default async function Inicio({ searchParams }: Props) {
         </p>
         <p className="mt-2 text-sm text-suave">
           A cota parlamentar é o dinheiro público que reembolsa despesas do mandato: passagens, combustível, escritório,
-          divulgação, entre outras.{" "}
-          <Link href="/como-funciona" className="underline">
-            Entenda
-          </Link>
-          .
+          divulgação, entre outras.
         </p>
       </section>
 

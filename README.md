@@ -25,7 +25,6 @@ irregularidade, e não existe ranking de "bom" ou "ruim", só fatos com fonte.
 - **Comparar**: 2 ou 3 deputados lado a lado, com link compartilhável.
 - **Seguir**: lista guardada só no navegador, sem cadastro, com aviso quando o gasto do
   mês fica acima da média da bancada.
-- **Como funciona**: fontes, regras de cálculo, limites e o diário das atualizações.
 
 ## Rodar
 
@@ -41,7 +40,7 @@ docker compose up -d --build --wait
 Na primeira subida o banco está vazio e a aplicação busca a legislatura inteira na Câmara
 (57 deputados, desde fevereiro de 2023). Leva perto de 40 minutos, porque as chamadas são
 espaçadas de propósito. Os deputados aparecem no primeiro minuto; o andamento fica em
-http://127.0.0.1:8796/api/sincronizacoes e na página "Como funciona". Depois disso, a
+http://127.0.0.1:8796/api/sincronizacoes. Depois disso, a
 atualização é diária, de madrugada.
 
 `docker compose down` encerra e mantém os dados. `docker compose down -v` apaga tudo.
