@@ -9,9 +9,10 @@ oficial ao lado de cada número.
 Projeto independente. Não é site de acusação e não é partidário: gasto alto não é
 irregularidade, e não existe ranking de "bom" ou "ruim", só fatos com fonte.
 
-> **Situação:** roda completo na máquina local com dados reais da Câmara. Ainda não está
-> publicado na internet: a infraestrutura AWS está escrita em `infra/`, mas não foi
-> aplicada em nenhuma conta (veja [docs/deploy-aws.md](docs/deploy-aws.md)).
+> **No ar:** <https://d3mhofwfzyql2h.cloudfront.net> — publicado na AWS em 03/12/2026, com
+> dados reais da Câmara. A infraestrutura está em `infra/` e o relato da publicação em
+> [docs/deploy-aws.md](docs/deploy-aws.md). O endereço roda em uma conta de plano gratuito
+> e pode sair do ar quando o crédito acabar.
 
 ## O que tem
 
@@ -150,7 +151,7 @@ backend/      API e ingestão (Java, Spring Boot)
 frontend/     Site (Next.js)
 docs/         Conciliação dos totais, decisões e guia de publicação
 ferramentas/  Scripts de teste e de conferência contra o arquivo oficial
-infra/        Infraestrutura AWS em Terraform (ainda não aplicada)
+infra/        Infraestrutura AWS em Terraform
 compose.yaml      Ambiente local completo
 compose.aws.yaml  Produção em uma instância EC2
 ```

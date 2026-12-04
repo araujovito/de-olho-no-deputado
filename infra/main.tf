@@ -1,7 +1,7 @@
 # Infraestrutura de producao na AWS.
 #
-# SITUACAO: escrita e validada com "terraform validate", mas NUNCA aplicada. Nenhum
-# recurso existe em conta alguma. Antes do primeiro "apply", leia docs/deploy-aws.md.
+# SITUACAO: aplicada em 03/12/2026 (us-east-2). O que o primeiro "apply" ensinou esta em
+# docs/deploy-aws.md; leia antes de aplicar em outra conta.
 #
 # O desenho e o de menor custo que mantem as pecas do projeto: uma instancia EC2 rodando
 # o compose.aws.yaml (frente, API, PostgreSQL e Redis), SQS e S3 reais, e CloudFront na

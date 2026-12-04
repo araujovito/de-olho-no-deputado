@@ -1,7 +1,7 @@
 # Publicação na AWS
 
-**Situação: não executado.** Este guia descreve o caminho; nenhum recurso foi criado em
-nenhuma conta. O ambiente local (`docker compose up`) usa o LocalStack no lugar de SQS e
+**Situação: publicado em 03/12/2026** em <https://d3mhofwfzyql2h.cloudfront.net>, região
+`us-east-2`, conta de plano gratuito. O ambiente local (`docker compose up`) usa o LocalStack no lugar de SQS e
 S3, com o mesmo código que rodaria na AWS.
 
 ## O que muda entre o local e a AWS
@@ -55,9 +55,20 @@ Volume do SQS: perto de 2.700 mensagens na carga inicial e cerca de 230 por dia 
 
 ## Passos
 
-A infraestrutura está descrita em [`infra/main.tf`](../infra/main.tf) (Terraform). Ela foi
-conferida com `terraform validate`, que checa a sintaxe e as referências, mas nunca foi
-aplicada: o primeiro `apply` é também o primeiro teste de verdade.
+A infraestrutura está descrita em [`infra/main.tf`](../infra/main.tf) (Terraform). O primeiro
+`apply` criou os 20 recursos sem erro, mas a subida do site parou em três pontos que o
+`terraform validate` não tinha como apontar. Os três estão corrigidos no código:
+
+- a política de cache gerenciada do CloudFront se chama
+  `UseOriginCacheControlHeaders-QueryStrings`, sem o prefixo `Managed-`;
+- o Docker do Amazon Linux 2023 não traz o `buildx`, e o Compose recusa montar as imagens
+  sem ele; na instância publicada o plugin foi instalado à mão, pelo Session Manager, e o
+  script de subida agora faz isso sozinho;
+- o limite de saltos do serviço de metadados precisa ser 2 para a API, que roda em
+  container, obter as credenciais do papel da instância.
+
+Atenção: mudar o script de subida faz o Terraform substituir a instância no próximo
+`apply`, e o banco fica no disco dela. Isso refaz a carga inicial (perto de 40 minutos).
 
 Com uma conta AWS e credenciais configuradas (`aws configure`):
 
