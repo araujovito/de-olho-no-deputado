@@ -22,16 +22,16 @@ provider "aws" {
   }
 }
 
-# O orcamento e o cadastro de cobranca da AWS so existem em us-east-1.
+# O orcamento (AWS Budgets) so existe em us-east-1.
 provider "aws" {
   alias  = "cobranca"
   region = "us-east-1"
 }
 
 variable "regiao" {
-  description = "Regiao da AWS. sa-east-1 (Sao Paulo) fica mais perto de quem acessa do Rio; us-east-1 costuma custar menos."
+  description = "Regiao da AWS. Em uma conta do tipo 'projeto' a regiao e fixa e tudo precisa ser criado nela."
   type        = string
-  default     = "sa-east-1"
+  default     = "us-east-2"
 }
 
 variable "tipo_da_instancia" {
@@ -41,8 +41,9 @@ variable "tipo_da_instancia" {
 }
 
 variable "email_do_alerta" {
-  description = "E-mail que recebe o aviso quando o gasto do mes passar do limite."
+  description = "E-mail que recebe o aviso quando o gasto do mes passar do limite. Vazio = sem alerta (uso em conta do plano gratuito, que nao gera cobranca)."
   type        = string
+  default     = ""
 }
 
 variable "limite_mensal_usd" {
@@ -66,6 +67,7 @@ data "aws_ssm_parameter" "imagem" {
 # ---------- Alerta de cobranca: o primeiro recurso, de proposito ----------
 
 resource "aws_budgets_budget" "mensal" {
+  count        = var.email_do_alerta == "" ? 0 : 1
   provider     = aws.cobranca
   name         = "de-olho-no-deputado-mensal"
   budget_type  = "COST"
@@ -229,6 +231,10 @@ resource "aws_instance" "site" {
 
   metadata_options {
     http_tokens = "required" # IMDSv2
+    # A aplicacao roda em container: a resposta do servico de metadados atravessa a
+    # ponte do Docker, que conta como um salto a mais. Com o padrao (1), a API nao
+    # conseguiria as credenciais do papel da instancia.
+    http_put_response_hop_limit = 2
   }
 
   root_block_device {
@@ -247,6 +253,9 @@ resource "aws_instance" "site" {
   })
   user_data_replace_on_change = true
 
+  # O script de subida le os segredos logo no primeiro minuto de vida da instancia.
+  depends_on = [aws_iam_role_policy.aplicacao, aws_ssm_parameter.segredo]
+
   tags = { Name = "de-olho-no-deputado" }
 }
 
@@ -263,7 +272,7 @@ resource "aws_eip_association" "site" {
 
 # Politicas gerenciadas pela AWS, buscadas pelo nome para nao fixar identificadores no codigo.
 data "aws_cloudfront_cache_policy" "respeita_a_origem" {
-  name = "Managed-UseOriginCacheControlHeaders-QueryStrings"
+  name = "UseOriginCacheControlHeaders-QueryStrings"
 }
 
 data "aws_cloudfront_origin_request_policy" "repassa_tudo" {
