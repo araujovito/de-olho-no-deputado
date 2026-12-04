@@ -20,7 +20,7 @@ import org.springframework.data.redis.cache.RedisCacheConfiguration;
 class CacheConfig implements CachingConfigurer {
 
     /** Sobe a cada mudanca de formato dos DTOs, para nao ler valor antigo depois de um deploy. */
-    static final String VERSAO = "v1";
+    static final String VERSAO = "v2";
 
     private static final Logger log = LoggerFactory.getLogger(CacheConfig.class);
 

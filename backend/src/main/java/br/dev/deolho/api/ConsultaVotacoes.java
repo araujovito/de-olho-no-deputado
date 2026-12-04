@@ -24,6 +24,7 @@ public class ConsultaVotacoes {
     private static final String COLUNAS = """
             v.id, v.data, v.tipo, v.descricao, v.objeto, v.aprovada, v.votos_sim, v.votos_nao, v.votos_outros,
             v.proposicao_id, v.proposicao_titulo, v.proposicao_ementa,
+            (select r.texto from resumo_simples r where r.proposicao_id = v.proposicao_id) as resumo_simples,
             (select string_agg(t.tema, '|' order by t.tema) from votacao_tema t where t.votacao_id = v.id) as temas
             """;
 
@@ -50,6 +51,7 @@ public class ConsultaVotacoes {
                 (Boolean) rs.getObject("aprovada"), rs.getInt("votos_sim"), rs.getInt("votos_nao"),
                 rs.getInt("votos_outros"), rs.wasNull() || proposicao == 0 ? null : proposicao,
                 rs.getString("proposicao_titulo"), rs.getString("proposicao_ementa"),
+                rs.getString("resumo_simples"),
                 temas == null ? List.of() : Arrays.asList(temas.split("\\|")));
     }
 

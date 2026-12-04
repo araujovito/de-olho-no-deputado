@@ -90,6 +90,7 @@ class IngestaoIT {
     @Autowired SincronizacaoRepo sincronizacoes;
     @Autowired CamaraDeMentira camara;
     @Autowired Transporte transporte;
+    @Autowired CarregadorDeResumos resumos;
 
     /** Consome a fila ate esvaziar e devolve quantas tarefas passaram. */
     private int esvaziarFila() {
@@ -183,6 +184,11 @@ class IngestaoIT {
         assertThat(v.descricao()).as("aspas dentro do CSV").contains("\"aspas\"");
         assertThat(v.proposicaoTitulo()).as("o projeto, nao o requerimento").isEqualTo("PL 10/2024");
         assertThat(v.temas()).containsExactly("Economia", "Saúde");
+
+        assertThat(v.resumoSimples()).as("ninguem escreveu frase para este projeto").isNull();
+        resumos.substituir(java.util.Map.of(71L, "Cria o programa X, em palavras simples."));
+        assertThat(votacoes.votacoes(null, null, null, null, 1, 20).itens().getFirst().resumoSimples())
+                .as("a frase aparece, e o cache antigo nao a esconde").isEqualTo("Cria o programa X, em palavras simples.");
 
         var detalhe = votacoes.votacao("500-1").orElseThrow();
         assertThat(detalhe.votos()).as("o voto do deputado de SP nao e guardado").hasSize(2);

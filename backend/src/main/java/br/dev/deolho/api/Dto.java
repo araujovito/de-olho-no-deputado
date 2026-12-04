@@ -114,6 +114,8 @@ public final class Dto {
             Long proposicaoId,
             String proposicaoTitulo,
             String proposicaoEmenta,
+            /** Frase do projeto De Olho, nao da Camara; nula quando ninguem escreveu. */
+            String resumoSimples,
             List<String> temas) implements Serializable {}
 
     public record VotoDaBancada(DeputadoResumo deputado, String voto, String partidoNoDia) implements Serializable {}

@@ -94,7 +94,7 @@ onde o resultado difere do roteiro inicial, estão em [docs/decisoes.md](docs/de
 ferramentas/testar.sh
 ```
 
-Roda tudo em container, sem precisar de Java instalado. São 57 testes unitários e 9 de
+Roda tudo em container, sem precisar de Java instalado. São 59 testes unitários e 9 de
 integração.
 
 - `DespesaDaCamaraTest`: a regra do sinal, a máscara de CPF, a recusa de valor ausente.
@@ -140,6 +140,8 @@ público: o eleitor, no celular, querendo saber do deputado dele.
 - Os meses mais recentes mudam: notas chegam com atraso e passam por conferência.
 - O limite da cota é copiado à mão da página da Câmara, que não o publica como dado.
 - O site mostra o resumo oficial de cada projeto, não uma explicação do que ele muda na prática.
+  A API traz também uma frase em palavras simples para parte dos projetos (33 hoje), que só
+  reescreve a ementa; a tela ainda não a exibe.
 - Ausência justificada em votação aparece igual a qualquer outra ausência.
 
 ## Estrutura

@@ -88,6 +88,30 @@ class RegrasTest {
     }
 
     @Test
+    void arquivoDeResumosSimplesEstaBemFormado() throws Exception {
+        try (var arquivo = getClass().getResourceAsStream("/resumos-simples.tsv")) {
+            var resumos = ResumosSimples.ler(arquivo);
+
+            assertThat(resumos).isNotEmpty();
+            assertThat(resumos.values()).allSatisfy(frase -> {
+                assertThat(frase).endsWith(".");
+                assertThat(frase.length()).isLessThanOrEqualTo(ResumosSimples.TAMANHO_MAXIMO);
+            });
+        }
+    }
+
+    @Test
+    void resumoRepetidoOuLongoDemaisERecusado() {
+        var repetido = "1\tPL 1/2024\tFrase.\n1\tPL 1/2024\tOutra frase.\n";
+        var longo = "2\tPL 2/2024\t" + "a".repeat(ResumosSimples.TAMANHO_MAXIMO + 1) + "\n";
+
+        org.assertj.core.api.Assertions.assertThatIllegalArgumentException()
+                .isThrownBy(() -> ResumosSimples.ler(new java.io.ByteArrayInputStream(repetido.getBytes(java.nio.charset.StandardCharsets.UTF_8))));
+        org.assertj.core.api.Assertions.assertThatIllegalArgumentException()
+                .isThrownBy(() -> ResumosSimples.ler(new java.io.ByteArrayInputStream(longo.getBytes(java.nio.charset.StandardCharsets.UTF_8))));
+    }
+
+    @Test
     void limiteDaCotaExisteParaAs27Ufs() {
         assertThat(Cota.limiteMensal("RJ")).hasValueSatisfying(v -> assertThat(v).isEqualByComparingTo("47267.41"));
         assertThat(Cota.limiteMensal("XX")).isEmpty();
